@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laporan Laba Rugi - Percetakan Pak Boss</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 1.8em;
+        }
+
+        .header .subtitle {
+            color: #666;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        /* Summary Cards */
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .card.pendapatan {
+            border-left: 5px solid #28a745;
+        }
+
+        .card.beban {
+            border-left: 5px solid #dc3545;
+        }
+
+        .card.laba {
+            border-left: 5px solid #007bff;
+        }
+
+        .card.rugi {
+            border-left: 5px solid #fd7e14;
+        }
+
+        .card h3 {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .card .amount {
+            font-size: 2em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .card.pendapatan .amount {
+            color: #28a745;
+        }
+
+        .card.beban .amount {
+            color: #dc3545;
+        }
+
+        .card.laba .amount {
+            color: #28a745;
+        }
+
+        .card.rugi .amount {
+            color: #dc3545;
+        }
+
+        /* Report Section */
+        .report-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .report-section h3 {
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .report-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .report-item:last-child {
+            border-bottom: none;
+        }
+
+        .report-item .item-name {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #555;
+        }
+
+        .report-item .item-icon {
+            font-size: 1.2em;
+        }
+
+        .report-item .item-amount {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .report-item .item-amount.pendapatan {
+            color: #28a745;
+        }
+
+        .report-item .item-amount.beban {
+            color: #dc3545;
+        }
+
+        .report-item .item-percent {
+            color: #888;
+            font-size: 0.85em;
+            margin-left: 15px;
+            min-width: 50px;
+            text-align: right;
+        }
+
+        .subtotal {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            margin-top: 10px;
+            border-top: 2px solid #ddd;
+            border-bottom: 2px solid #ddd;
+            font-weight: bold;
+        }
+
+        .net-result {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            margin-top: 20px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 10px;
+        }
+
+        .net-result.laba {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+        }
+
+        .net-result.rugi {
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+        }
+
+        .net-result .label {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .net-result .amount {
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+
+        .net-result.laba .amount {
+            color: #155724;
+        }
+
+        .net-result.rugi .amount {
+            color: #721c24;
+        }
+
+        /* Margin Analysis */
+        .margin-analysis {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .margin-analysis h3 {
+            color: #333;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .margin-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .margin-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .margin-item .margin-label {
+            color: #666;
+            font-size: 0.85em;
+            margin-bottom: 5px;
+        }
+
+        .margin-item .margin-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .margin-item .margin-value.good {
+            color: #28a745;
+        }
+
+        .margin-item .margin-value.warning {
+            color: #fd7e14;
+        }
+
+        .margin-item .margin-value.danger {
+            color: #dc3545;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .empty-state .icon {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        /* Flash Messages */
+        .flash-messages {
+            margin-bottom: 20px;
+        }
+
+        .flash-message {
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            font-size: 0.95em;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .flash-message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .flash-message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .flash-message.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .flash-message .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.2em;
+            cursor: pointer;
+            color: inherit;
+            opacity: 0.7;
+        }
+
+        .flash-message .close-btn:hover {
+            opacity: 1;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            color: white;
+            font-size: 0.9em;
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+
+            .header-actions {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .summary-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .report-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 5px;
+            }
+
+            .report-item .item-amount {
+                margin-left: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="flash-message {{ category }}">
+                            <span>{{ message }}</span>
+                            <button class="close-btn" onclick="this.parentElement.remove()">×</button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <!-- Header -->
+        <div class="header">
+            <div>
+                <h1>💰 Laporan Laba Rugi</h1>
+                <div class="subtitle">Percetakan Pak Boss - Dimoro Group</div>
+            </div>
+            <div class="header-actions">
+                <a href="/tambah" class="btn btn-primary">➕ Tambah Transaksi</a>
+                <a href="/export" class="btn btn-success">📥 Export CSV</a>
+                <a href="/" class="btn btn-secondary">⬅ Kembali</a>
+            </div>
+        </div>
+
+        <!-- Summary Cards -->
+        <div class="summary-cards">
+            <div class="card pendapatan">
+                <h3>📈 Total Pendapatan</h3>
+                <div class="amount">Rp {{ "{:,.0f}".format(pendapatan) }}</div>
+            </div>
+            <div class="card beban">
+                <h3>💸 Total Beban Usaha</h3>
+                <div class="amount">Rp {{ "{:,.0f}".format(beban) }}</div>
+            </div>
+            {% if laba >= 0 %}
+            <div class="card laba">
+                <h3>✅ Laba Bersih</h3>
+                <div class="amount">Rp {{ "{:,.0f}".format(laba) }}</div>
+            </div>
+            {% else %}
+            <div class="card rugi">
+                <h3>⚠️ Rugi Bersih</h3>
+                <div class="amount">Rp {{ "{:,.0f}".format(laba) }}</div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Margin Analysis -->
+        <div class="margin-analysis">
+            <h3>📊 Analisis Margin Usaha</h3>
+            <div class="margin-grid">
+                <div class="margin-item">
+                    <div class="margin-label">Margin Laba Kotor</div>
+                    <div class="margin-value {{ 'good' if (laba/pendapatan*100 if pendapatan > 0 else 0) >= 20 else ('warning' if (laba/pendapatan*100 if pendapatan > 0 else 0) >= 10 else 'danger') if pendapatan > 0 else '' }}">
+                        {{ "%.1f"|format(laba/pendapatan*100) if pendapatan > 0 else 0 }}%
+                    </div>
+                </div>
+                <div class="margin-item">
+                    <div class="margin-label">Rasio Beban terhadap Pendapatan</div>
+                    <div class="margin-value {{ 'good' if (beban/pendapatan*100 if pendapatan > 0 else 0) <= 70 else ('warning' if (beban/pendapatan*100 if pendapatan > 0 else 0) <= 85 else 'danger') if pendapatan > 0 else '' }}">
+                        {{ "%.1f"|format(beban/pendapatan*100) if pendapatan > 0 else 0 }}%
+                    </div>
+                </div>
+                <div class="margin-item">
+                    <div class="margin-label">Efisiensi Operasional</div>
+                    <div class="margin-value {{ 'good' if (laba/pendapatan*100 if pendapatan > 0 else 0) >= 15 else ('warning' if (laba/pendapatan*100 if pendapatan > 0 else 0) >= 5 else 'danger') if pendapatan > 0 else '' }}">
+                        {{ "%.1f"|format(((pendapatan-beban)/pendapatan*100) if pendapatan > 0 else 0) }}%
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pendapatan Section -->
+        <div class="report-section">
+            <h3>📈 PENDAPATAN USAHA</h3>
+            {% if data %}
+                {% set pendapatan_items = data | selectattr('jenis', 'equalto', 'masuk') | list %}
+                {% if pendapatan_items %}
+                    {% for item in pendapatan_items %}
+                    <div class="report-item">
+                        <div class="item-name">
+                            <span class="item-icon">
+                                {% if item['kategori'] == 'fotocopy' %}📄
+                                {% elif item['kategori'] == 'print' %}🖨️
+                                {% elif item['kategori'] == 'jilid' %}📚
+                                {% elif item['kategori'] == 'laminating' %}📋
+                                {% elif item['kategori'] == 'desain' %}🎨
+                                {% elif item['kategori'] == 'banner' %}🎯
+                                {% elif item['kategori'] == 'stiker' %}🏷️
+                                {% elif item['kategori'] == 'foto' %}📸
+                                {% else %}💰
+                                {% endif %}
+                            </span>
+                            <span>{{ item['deskripsi'] }} ({{ item['kategori'] }})</span>
+                        </div>
+                        <div style="display: flex; align-items: center;">
+                            <span class="item-amount pendapatan">+ Rp {{ "{:,.0f}".format(item['jumlah']) }}</span>
+                            <span class="item-percent">{{ "%.1f"|format(item['jumlah']/pendapatan*100) if pendapatan > 0 else 0 }}%</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    <div class="subtotal">
+                        <span>Total Pendapatan</span>
+                        <span style="color: #28a745;">Rp {{ "{:,.0f}".format(pendapatan) }}</span>
+                    </div>
+                {% else %}
+                    <p style="color: #666; text-align: center; padding: 20px;">Belum ada data pendapatan.</p>
+                {% endif %}
+            {% else %}
+                <p style="color: #666; text-align: center; padding: 20px;">Belum ada data transaksi.</p>
+            {% endif %}
+        </div>
+
+        <!-- Beban Section -->
+        <div class="report-section">
+            <h3>💸 BEBAN USAHA</h3>
+            {% if data %}
+                {% set beban_items = data | selectattr('jenis', 'equalto', 'keluar') | list %}
+                {% if beban_items %}
+                    {% for item in beban_items %}
+                    <div class="report-item">
+                        <div class="item-name">
+                            <span class="item-icon">
+                                {% if item['kategori'] == 'kertas' %}📄
+                                {% elif item['kategori'] == 'tinta' %}🖨️
+                                {% elif item['kategori'] == 'listrik' %}💡
+                                {% elif item['kategori'] == 'internet' %}🌐
+                                {% elif item['kategori'] == 'gaji' %}👥
+                                {% elif item['kategori'] == 'maintenance' %}🔧
+                                {% elif item['kategori'] == 'sewa' %}🏠
+                                {% elif item['kategori'] == 'transport' %}🚗
+                                {% elif item['kategori'] == 'konsumsi' %}🍽️
+                                {% else %}📝
+                                {% endif %}
+                            </span>
+                            <span>{{ item['deskripsi'] }} ({{ item['kategori'] }})</span>
+                        </div>
+                        <div style="display: flex; align-items: center;">
+                            <span class="item-amount beban">- Rp {{ "{:,.0f}".format(item['jumlah']) }}</span>
+                            <span class="item-percent">{{ "%.1f"|format(item['jumlah']/beban*100) if beban > 0 else 0 }}%</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    <div class="subtotal">
+                        <span>Total Beban Usaha</span>
+                        <span style="color: #dc3545;">Rp {{ "{:,.0f}".format(beban) }}</span>
+                    </div>
+                {% else %}
+                    <p style="color: #666; text-align: center; padding: 20px;">Belum ada data beban.</p>
+                {% endif %}
+            {% endif %}
+        </div>
+
+        <!-- Net Result -->
+        <div class="net-result {{ 'laba' if laba >= 0 else 'rugi' }}">
+            <span class="label">
+                {% if laba >= 0 %}
+                    ✅ LABA BERSIH USAHA
+                {% else %}
+                    ⚠️ RUGI BERSIH USAHA
+                {% endif %}
+            </span>
+            <span class="amount">Rp {{ "{:,.0f}".format(laba) }}</span>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>© 2026 Percetakan Pak Boss - Dimoro Group. Sistem Manajemen Keuangan.</p>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Transaksi - Percetakan Pak Boss</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 1.5em;
+        }
+
+        .header .subtitle {
+            color: #666;
+            font-size: 0.85em;
+            margin-top: 5px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        /* Flash Messages */
+        .flash-messages {
+            margin-bottom: 20px;
+        }
+
+        .flash-message {
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            font-size: 0.95em;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .flash-message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .flash-message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .flash-message .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.2em;
+            cursor: pointer;
+            color: inherit;
+            opacity: 0.7;
+        }
+
+        /* Form */
+        form {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .form-title {
+            color: #333;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #667eea;
+            font-size: 1.3em;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            flex: 1;
+        }
+
+        .form-group.full-width {
+            flex: 1 1 100%;
+        }
+
+        label {
+            font-weight: 600;
+            color: #555;
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.9em;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        input[type="date"],
+        select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        input[type="date"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            flex: 1;
+            justify-content: center;
+            padding: 14px 24px;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-cancel {
+            background: #6c757d;
+            color: white;
+            justify-content: center;
+            padding: 14px 24px;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .btn-cancel:hover {
+            background: #5a6268;
+        }
+
+        .transaction-info {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 0.85em;
+            color: #666;
+        }
+
+        .transaction-info strong {
+            color: #333;
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+
+            .form-row {
+                flex-direction: column;
+            }
+
+            .form-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="flash-message {{ category }}">
+                            <span>{{ message }}</span>
+                            <button class="close-btn" onclick="this.parentElement.remove()">×</button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <!-- Header -->
+        <div class="header">
+            <div>
+                <h1>✏️ Edit Transaksi</h1>
+                <div class="subtitle">Percetakan Pak Boss - Dimoro Group</div>
+            </div>
+            <a href="/laporan" class="btn btn-secondary">⬅ Kembali</a>
+        </div>
+
+        <!-- Edit Form -->
+        <form method="POST">
+            <h2 class="form-title">Edit Data Transaksi</h2>
+
+            <div class="transaction-info">
+                <strong>ID Transaksi:</strong> #{{ transaksi['id'] }} &bull; 
+                <strong>Dibuat:</strong> {{ transaksi['created_at'] if transaksi['created_at'] else 'N/A' }}
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="tanggal">Tanggal Transaksi: *</label>
+                    <input type="date" id="tanggal" name="tanggal" value="{{ transaksi['tanggal'] }}" required>
+                </div>
+                <div class="form-group">
+                    <label for="jenis">Jenis Transaksi: *</label>
+                    <select id="jenis" name="jenis" onchange="updateKategori()" required>
+                        <option value="">-- Pilih Jenis --</option>
+                        <option value="masuk" {% if transaksi['jenis'] == 'masuk' %}selected{% endif %}>Pemasukan</option>
+                        <option value="keluar" {% if transaksi['jenis'] == 'keluar' %}selected{% endif %}>Pengeluaran</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="kategori">Kategori: *</label>
+                    <select id="kategori" name="kategori" required>
+                        <option value="">-- Pilih Kategori --</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group full-width">
+                    <label for="deskripsi">Deskripsi / Keterangan: *</label>
+                    <input type="text" id="deskripsi" name="deskripsi" 
+                           value="{{ transaksi['deskripsi'] }}" 
+                           placeholder="Contoh: Cetak brosur 1000 lembar, Fotocopy 50 lembar" 
+                           required>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="jumlah">Jumlah (Rp): *</label>
+                    <input type="number" id="jumlah" name="jumlah" 
+                           value="{{ transaksi['jumlah'] }}" 
+                           placeholder="Contoh: 500000" 
+                           min="0" step="0.01" required>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">💾 Simpan Perubahan</button>
+                <a href="/laporan" class="btn btn-cancel">Batal</a>
+            </div>
+        </form>
+    </div>
+
+    <script>
+    // Kategori khusus untuk usaha percetakan
+    const kategoriPemasukan = [
+        { value: "fotocopy", label: "Fotocopy" },
+        { value: "print", label: "Print Document" },
+        { value: "jilid", label: "Jilid Buku / Binding" },
+        { value: "laminating", label: "Laminating" },
+        { value: "desain", label: "Desain Grafis" },
+        { value: "banner", label: "Cetak Banner/Spanduk" },
+        { value: "stiker", label: "Cetak Stiker" },
+        { value: "foto", label: "Foto Studio" },
+        { value: "penjualan_lain", label: "Penjualan Lainnya" }
+    ];
+
+    const kategoriPengeluaran = [
+        { value: "kertas", label: "Pembelian Kertas" },
+        { value: "tinta", label: "Pembelian Tinta/Toner" },
+        { value: "listrik", label: "Listrik & Air" },
+        { value: "internet", label: "Internet" },
+        { value: "gaji", label: "Gaji Karyawan" },
+        { value: "maintenance", label: "Maintenance/Perbaikan Mesin" },
+        { value: "sewa", label: "Sewa Tempat" },
+        { value: "transport", label: "Transportasi" },
+        { value: "konsumsi", label: "Konsumsi" },
+        { value: "lainnya", label: "Lainnya" }
+    ];
+
+    // Current category from transaction
+    const currentJenis = "{{ transaksi['jenis'] }}";
+    const currentKategori = "{{ transaksi['kategori'] }}";
+
+    function updateKategori() {
+        const jenis = document.getElementById('jenis').value;
+        const kategoriSelect = document.getElementById('kategori');
+        
+        // Reset kategori
+        kategoriSelect.innerHTML = '<option value="">-- Pilih Kategori --</option>';
+        
+        let categories = [];
+        if (jenis === 'masuk') {
+            categories = kategoriPemasukan;
+        } else if (jenis === 'keluar') {
+            categories = kategoriPengeluaran;
+        }
+        
+        categories.forEach(function(cat) {
+            const option = document.createElement('option');
+            option.value = cat.value;
+            option.textContent = cat.label;
+            if (cat.value === currentKategori) {
+                option.selected = true;
+            }
+            kategoriSelect.appendChild(option);
+        });
+    }
+
+    // Initialize on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        updateKategori();
+    });
+    </script>
+</body>
+</html>

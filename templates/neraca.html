@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neraca - Percetakan Pak Boss</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 1.8em;
+        }
+
+        .header .subtitle {
+            color: #666;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        /* Summary Cards */
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .card.aset {
+            border-left: 5px solid #007bff;
+        }
+
+        .card.kewajiban {
+            border-left: 5px solid #dc3545;
+        }
+
+        .card.modal {
+            border-left: 5px solid #28a745;
+        }
+
+        .card h3 {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .card .amount {
+            font-size: 2em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .card.aset .amount {
+            color: #007bff;
+        }
+
+        .card.kewajiban .amount {
+            color: #dc3545;
+        }
+
+        .card.modal .amount {
+            color: #28a745;
+        }
+
+        /* Balance Sheet Section */
+        .balance-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .balance-section h3 {
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .balance-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+
+        .balance-column h4 {
+            color: #555;
+            font-size: 1em;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #eee;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .balance-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .balance-item:last-child {
+            border-bottom: none;
+        }
+
+        .balance-item .item-name {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #555;
+        }
+
+        .balance-item .item-icon {
+            font-size: 1.2em;
+        }
+
+        .balance-item .item-amount {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .balance-total {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            margin-top: 15px;
+            border-top: 3px solid #667eea;
+            border-bottom: 3px solid #667eea;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .balance-total .label {
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .balance-total .amount {
+            color: #667eea;
+            font-size: 1.2em;
+        }
+
+        /* Balance Check */
+        .balance-check {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .balance-check h3 {
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .balance-equation {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            font-size: 1.3em;
+            font-weight: bold;
+        }
+
+        .balance-equation .eq-part {
+            background: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .balance-equation .eq-aset {
+            color: #007bff;
+        }
+
+        .balance-equation .eq-operator {
+            color: #666;
+            font-size: 1.5em;
+        }
+
+        .balance-equation .eq-kewajiban {
+            color: #dc3545;
+        }
+
+        .balance-equation .eq-modal {
+            color: #28a745;
+        }
+
+        .balance-status {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+
+        .balance-status.balanced {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .balance-status.unbalanced {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            color: white;
+            font-size: 0.9em;
+        }
+
+        /* Flash Messages */
+        .flash-messages {
+            margin-bottom: 20px;
+        }
+
+        .flash-message {
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            font-size: 0.95em;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .flash-message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .flash-message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .flash-message.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .flash-message .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.2em;
+            cursor: pointer;
+            color: inherit;
+            opacity: 0.7;
+        }
+
+        .flash-message .close-btn:hover {
+            opacity: 1;
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+
+            .header-actions {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .summary-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .balance-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .balance-equation {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .balance-equation .eq-operator {
+                font-size: 1.2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="flash-message {{ category }}">
+                            <span>{{ message }}</span>
+                            <button class="close-btn" onclick="this.parentElement.remove()">×</button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <!-- Header -->
+        <div class="header">
+            <div>
+                <h1>📊 Neraca Saldo</h1>
+                <div class="subtitle">Percetakan Pak Boss - Dimoro Group</div>
+            </div>
+            <div class="header-actions">
+                <a href="/tambah" class="btn btn-primary">➕ Tambah Transaksi</a>
+                <a href="/" class="btn btn-secondary">⬅ Kembali</a>
+            </div>
+        </div>
+
+        <!-- Summary Cards -->
+        <div class="summary-cards">
+            <div class="card aset">
+                <h3>🏦 Total Aset</h3>
+                <div class="amount">Rp {{ "{:,.0f}".format(aset) }}</div>
+            </div>
+            <div class="card kewajiban">
+                <h3>📋 Total Kewajiban</h3>
+                <div class="amount">Rp {{ "{:,.0f}".format(kewajiban) }}</div>
+            </div>
+            <div class="card modal">
+                <h3>💼 Total Modal</h3>
+                <div class="amount">Rp {{ "{:,.0f}".format(modal) }}</div>
+            </div>
+        </div>
+
+        <!-- Balance Sheet Detail -->
+        <div class="balance-section">
+            <h3>📋 Rincian Neraca</h3>
+            <div class="balance-grid">
+                <!-- Aset Column -->
+                <div class="balance-column">
+                    <h4>🟢 ASET (Harta)</h4>
+                    
+                    <div class="balance-item">
+                        <div class="item-name">
+                            <span class="item-icon">💵</span>
+                            <span>Kas / Kas Kecil</span>
+                        </div>
+                        <div class="item-amount">Rp {{ "{:,.0f}".format(kas) }}</div>
+                    </div>
+                    
+                    <div class="balance-item">
+                        <div class="item-name">
+                            <span class="item-icon">🏦</span>
+                            <span>Saldo Bank</span>
+                        </div>
+                        <div class="item-amount">Rp {{ "{:,.0f}".format(saldo_bank) }}</div>
+                    </div>
+                    
+                    <div class="balance-item">
+                        <div class="item-name">
+                            <span class="item-icon">📄</span>
+                            <span>Piutang Usaha</span>
+                        </div>
+                        <div class="item-amount">Rp {{ "{:,.0f}".format(piutang) }}</div>
+                    </div>
+                    
+                    <div class="balance-item">
+                        <div class="item-name">
+                            <span class="item-icon">📦</span>
+                            <span>Persediaan Kertas & Bahan</span>
+                        </div>
+                        <div class="item-amount">Rp {{ "{:,.0f}".format(persediaan) }}</div>
+                    </div>
+                    
+                    <div class="balance-item">
+                        <div class="item-name">
+                            <span class="item-icon">🖨️</span>
+                            <span>Peralatan Percetakan</span>
+                        </div>
+                        <div class="item-amount">Rp {{ "{:,.0f}".format(peralatan) }}</div>
+                    </div>
+                    
+                    <div class="balance-item">
+                        <div class="item-name">
+                            <span class="item-icon">🏢</span>
+                            <span>Inventaris Toko</span>
+                        </div>
+                        <div class="item-amount">Rp {{ "{:,.0f}".format(inventaris) }}</div>
+                    </div>
+                    
+                    <div class="balance-total">
+                        <span class="label">📊 TOTAL ASET</span>
+                        <span class="amount">Rp {{ "{:,.0f}".format(aset) }}</span>
+                    </div>
+                </div>
+

@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laporan Arus Kas - Percetakan Pak Boss</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 1.8em;
+        }
+
+        .header .subtitle {
+            color: #666;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .btn-warning {
+            background: #ffc107;
+            color: #212529;
+            border: none;
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .btn-warning:hover {
+            background: #e0a800;
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        /* Flash Messages */
+        .flash-messages {
+            margin-bottom: 20px;
+        }
+
+        .flash-message {
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            font-size: 0.95em;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .flash-message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .flash-message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .flash-message.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .flash-message .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.2em;
+            cursor: pointer;
+            color: inherit;
+            opacity: 0.7;
+        }
+
+        .flash-message .close-btn:hover {
+            opacity: 1;
+        }
+
+        /* Summary Cards */
+        .summary-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .card.masuk {
+            border-left: 5px solid #28a745;
+        }
+
+        .card.keluar {
+            border-left: 5px solid #dc3545;
+        }
+
+        .card.saldo {
+            border-left: 5px solid #007bff;
+        }
+
+        .card h3 {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .card .amount {
+            font-size: 2em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .card.masuk .amount {
+            color: #28a745;
+        }
+
+        .card.keluar .amount {
+            color: #dc3545;
+        }
+
+        .card.saldo .amount {
+            color: #007bff;
+        }
+
+        /* Filter Section */
+        .filter-section {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .filter-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+        }
+
+        .filter-form {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+
+        .filter-group {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .filter-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 500;
+            font-size: 0.9em;
+        }
+
+        .filter-group select,
+        .filter-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .filter-actions {
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+            padding-bottom: 2px;
+        }
+
+        /* Table */
+        .table-container {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow-x: auto;
+        }
+
+        .table-container h3 {
+            color: #333;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #667eea;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .record-count {
+            font-size: 0.85em;
+            color: #666;
+            font-weight: normal;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85em;
+            letter-spacing: 0.5px;
+        }
+
+        tbody tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        .jenis-masuk {
+            color: #28a745;
+            font-weight: 600;
+        }
+
+        .jenis-keluar {
+            color: #dc3545;
+            font-weight: 600;
+        }
+
+        .jumlah-masuk {
+            color: #28a745;
+            font-weight: bold;
+        }
+
+        .jumlah-keluar {
+            color: #dc3545;
+            font-weight: bold;
+        }
+
+        .kategori-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 500;
+        }
+
+        .kategori-pemasukan {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .kategori-pengeluaran {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .empty-state .icon {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            color: white;
+            font-size: 0.9em;
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+
+            .header-actions {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .summary-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .filter-form {
+                flex-direction: column;
+            }
+
+            th, td {
+                padding: 8px 10px;
+                font-size: 0.9em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="flash-message {{ category }}">
+                            <span>{{ message }}</span>
+                            <button class="close-btn" onclick="this.parentElement.remove()">×</button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <!-- Header -->
+        <div class="header">
+            <div>
+                <h1>📊 Laporan Arus Kas</h1>
+                <div class="subtitle">Percetakan Pak Boss - Dimoro Group</div>
+            </div>
+            <div class="header-actions">
+                <a href="/tambah" class="btn btn-primary">➕ Tambah Transaksi</a>
+                <a href="/export" class="btn btn-success">📥 Export CSV</a>
+                <a href="/" class="btn btn-secondary">⬅ Beranda</a>
+            </div>
+        </div>
+
+        <!-- Summary Cards -->
+        <div class="summary-cards">
+            <div class="card masuk">
+                <h3>💰 Total Pemasukan</h3>
+                <div class="amount">Rp {{ "{:,.0f}".format(masuk) }}</div>
+            </div>
+            <div class="card keluar">
+                <h3>💸 Total Pengeluaran</h3>
+                <div class="amount">Rp {{ "{:,.0f}".format(keluar) }}</div>
+            </div>
+            <div class="card saldo">
+                <h3>📈 Saldo Akhir</h3>
+                <div class="amount">Rp {{ "{:,.0f}".format(saldo) }}</div>
+            </div>
+        </div>
+
+        <!-- Filter Section with Server-Side Filtering -->
+        <div class="filter-section">
+            <h3>🔍 Filter Transaksi</h3>
+            <form method="GET" action="/laporan" class="filter-form">
+                <div class="filter-group">
+                    <label>Jenis Transaksi:</label>
+                    <select name="jenis" onchange="this.form.submit()">
+                        <option value="all" {% if current_filter_jenis == 'all' %}selected{% endif %}>Semua</option>
+                        <option value="masuk" {% if current_filter_jenis == 'masuk' %}selected{% endif %}>Pemasukan</option>
+                        <option value="keluar" {% if current_filter_jenis == 'keluar' %}selected{% endif %}>Pengeluaran</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Kategori:</label>
+                    <select name="kategori" onchange="this.form.submit()">
+                        <option value="all" {% if current_filter_kategori == 'all' %}selected{% endif %}>Semua Kategori</option>
+                        <optgroup label="Pemasukan">
+                            <option value="fotocopy" {% if current_filter_kategori == 'fotocopy' %}selected{% endif %}>Fotocopy</option>
+                            <option value="print" {% if current_filter_kategori == 'print' %}selected{% endif %}>Print Document</option>
+                            <option value="jilid" {% if current_filter_kategori == 'jilid' %}selected{% endif %}>Jilid Buku / Binding</option>
+                            <option value="laminating" {% if current_filter_kategori == 'laminating' %}selected{% endif %}>Laminating</option>
+                            <option value="desain" {% if current_filter_kategori == 'desain' %}selected{% endif %}>Desain Grafis</option>
+                            <option value="banner" {% if current_filter_kategori == 'banner' %}selected{% endif %}>Cetak Banner/Spanduk</option>
+                            <option value="stiker" {% if current_filter_kategori == 'stiker' %}selected{% endif %}>Cetak Stiker</option>
+                            <option value="foto" {% if current_filter_kategori == 'foto' %}selected{% endif %}>Foto Studio</option>
+                            <option value="penjualan_lain" {% if current_filter_kategori == 'penjualan_lain' %}selected{% endif %}>Penjualan Lainnya</option>
+                        </optgroup>
+                        <optgroup label="Pengeluaran">
+                            <option value="kertas" {% if current_filter_kategori == 'kertas' %}selected{% endif %}>Pembelian Kertas</option>
+                            <option value="tinta" {% if current_filter_kategori == 'tinta' %}selected{% endif %}>Pembelian Tinta/Toner</option>
+                            <option value="listrik" {% if current_filter_kategori == 'listrik' %}selected{% endif %}>Listrik & Air</option>
+                            <option value="internet" {% if current_filter_kategori == 'internet' %}selected{% endif %}>Internet</option>
+                            <option value="gaji" {% if current_filter_kategori == 'gaji' %}selected{% endif %}>Gaji Karyawan</option>
+                            <option value="maintenance" {% if current_filter_kategori == 'maintenance' %}selected{% endif %}>Maintenance/Perbaikan Mesin</option>
+                            <option value="sewa" {% if current_filter_kategori == 'sewa' %}selected{% endif %}>Sewa Tempat</option>
+                            <option value="transport" {% if current_filter_kategori == 'transport' %}selected{% endif %}>Transportasi</option>
+                            <option value="konsumsi" {% if current_filter_kategori == 'konsumsi' %}selected{% endif %}>Konsumsi</option>
+                            <option value="lainnya" {% if current_filter_kategori == 'lainnya' %}selected{% endif %}>Lainnya</option>
+                        </optgroup>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Dari Tanggal:</label>
+                    <input type="date" name="dari" value="{{ current_filter_dari }}" onchange="this.form.submit()">
+                </div>
+                <div class="filter-group">
+                    <label>Sampai Tanggal:</label>
+                    <input type="date" name="sampai" value="{{ current_filter_sampai }}" onchange="this.form.submit()">
+                </div>
+                <div class="filter-actions">
+                    <a href="/laporan" class="btn btn-secondary btn-sm">🔄 Reset</a>
+                </div>
+            </form>
+        </div>
+
+        <!-- Data Table -->
+        <div class="table-container">
+            <h3>
+                📋 Daftar Transaksi
+                <span class="record-count">({{ data|length }} transaksi)</span>
+            </h3>
+            {% if data %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>Tanggal</th>
+                        <th>Kategori</th>
+                        <th>Deskripsi</th>
+                        <th>Jenis</th>
+                        <th>Jumlah</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for d in data %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ d['tanggal'] }}</td>
+                        <td>
+                            <span class="kategori-badge {{ 'kategori-pemasukan' if d['jenis'] == 'masuk' else 'kategori-pengeluaran' }}">
+                                {{ d['kategori'] }}
+                            </span>
+                        </td>
+                        <td>{{ d['deskripsi'] }}</td>
+                        <td class="{{ 'jenis-masuk' if d['jenis'] == 'masuk' else 'jenis-keluar' }}">
+                            {{ 'Pemasukan' if d['jenis'] == 'masuk' else 'Pengeluaran' }}
+                        </td>
+                        <td class="{{ 'jumlah-masuk' if d['jenis'] == 'masuk' else 'jumlah-keluar' }}">
+                            {{ '+' if d['jenis'] == 'masuk' else '-' }} Rp {{ "{:,.0f}".format(d['jumlah']) }}
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <a href="/edit/{{ d['id'] }}" class="btn btn-warning btn-sm" title="Edit">✏️</a>
+                                <form method="POST" action="/delete/{{ d['id'] }}" style="display: inline;" onsubmit="return confirm('Apakah Anda yakin ingin menghapus transaksi ini?');">
+                                     <button type="submit" class="btn btn-danger btn-sm" title="Hapus">🗑️</button>
+                                 </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="empty-state">
+                <div class="icon">📭</div>
+                <p>Belum ada data transaksi.</p>
+                <p>Silakan tambahkan transaksi pertama Anda.</p>
+                <br>
+                <a href="/tambah" class="btn btn-primary">➕ Tambah Transaksi Pertama</a>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>© 2026 Percetakan Pak Boss - Dimoro Group. Sistem Manajemen Keuangan.</p>
+        </div>
+    </div>
+</body>
+</html>
